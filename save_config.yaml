@@ -1,0 +1,39 @@
+transport:
+  tls:
+    version: 1.3 # Захищений канал передачі даних (TLS 1.3)
+    mutual_tls: true # Взаємна автентифікація між мікросервісами (mTLS)
+
+authentication:
+  jwt:
+    algorithm: RS256 # Асиметричний підпис JWT (приватний ключ не поширюється)
+    key_source: secret_manager # Ключі зберігаються у безпечному сховищі
+    token_lifetime: 15m # Короткий час життя токена для зменшення ризику викрадення
+    claims_validation:
+      exp_required: true # Захист від повторного використання токенів
+      iss_check: true # Перевірка видавця токена
+      aud_check: true # Перевірка цільової аудиторії
+
+passwords:
+  hashing:
+    algorithm: argon2id # Сучасний стандарт гешування паролів
+    memory_cost: 65536 # Захист від GPU-атак
+    time_cost: 3 # Захист від brute-force
+    parallelism: 2
+    salt: random # Унікальна сіль для кожного пароля
+
+data_encryption:
+  at_rest:
+    algorithm: AES-256-GCM # Аутентифіковане шифрування
+    iv_strategy: random # Випадковий nonce для кожної операції
+    aad: enabled # Захист метаданих (context binding)
+    key_rotation: 90d # Регулярна ротація ключів
+
+message_security:
+  signing:
+    algorithm: HMAC-SHA256 # Перевірка цілісності та автентичності повідомлень
+    key_source: secret_manager # Ключі для HMAC не зберігаються в коді
+
+key_management:
+  storage: HSM # Апаратний модуль безпеки або Secret Manager
+  rotation: enabled # Автоматична ротація ключів
+  audit_logging: enabled # Захищені журнали аудиту для невідмовності
